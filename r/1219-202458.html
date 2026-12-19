@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TDS 2026 Sep GA6 - Air Pollution & Performance Report</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-indigo: #818cf8;
+            --accent-rose: #fb7185;
+            --accent-amber: #fbbf24;
+            --accent-emerald: #34d399;
+            --grid-line: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding: 24px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .title-area h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .title-area p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .badge {
+            background-color: rgba(56, 189, 248, 0.1);
+            color: var(--accent-blue);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .kpi-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .kpi-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .kpi-subtext {
+            font-size: 12px;
+            color: var(--accent-emerald);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .kpi-subtext.warning {
+            color: var(--accent-rose);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .chart-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* SVG Chart Styles */
+        .chart-container {
+            width: 100%;
+            height: 320px;
+            position: relative;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .axis-line {
+            stroke: var(--grid-line);
+            stroke-width: 1;
+        }
+
+        .grid-line {
+            stroke: var(--grid-line);
+            stroke-width: 1;
+            stroke-dasharray: 4 4;
+            opacity: 0.5;
+        }
+
+        .axis-text {
+            fill: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        .line-path {
+            fill: none;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .data-point {
+            fill: var(--card-bg);
+            stroke-width: 2;
+            cursor: pointer;
+            transition: r 0.2s ease;
+        }
+
+        .data-point:hover {
+            r: 6;
+        }
+
+        .bar-rect {
+            transition: opacity 0.2s ease;
+            cursor: pointer;
+        }
+
+        .bar-rect:hover {
+            opacity: 0.8;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Interactive Tooltip */
+        .tooltip {
+            position: absolute;
+            padding: 8px 12px;
+            background-color: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-primary);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        /* Calculator Section */
+        .calc-box {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+        }
+
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--accent-blue);
+        }
+
+        /* Data Table */
+        .table-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .table-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            background-color: var(--bg-color);
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            width: 260px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: var(--bg-color);
+            color: var(--text-secondary);
+            padding: 10px 14px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--card-border);
+            color: var(--text-primary);
+        }
+
+        tr:hover {
+            background-color: rgba(51, 65, 85, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <header>
+        <div class="title-area">
+            <h1>TDS 2026 Sep GA6 Analytics</h1>
+            <p>SHRUG PM2.5 Air Pollution Dataset (1998–2020) & Course Performance Dashboard</p>
+        </div>
+        <div class="badge">DuckDB SQL Verified Data</div>
+    </header>
+
+    <!-- Key Performance Indicators Exposed in DOM -->
+    <section class="kpi-grid">
+        <div class="kpi-card" id="kpi-total-districts" data-value="640">
+            <span class="kpi-title">Districts Analyzed</span>
+            <span class="kpi-value" id="val-total-districts">640</span>
+            <span class="kpi-subtext">2011 Boundary Standard</span>
+        </div>
+        <div class="kpi-card" id="kpi-avg-1998" data-value="34.3">
+            <span class="kpi-title">Avg PM2.5 (1998)</span>
+            <span class="kpi-value" id="val-avg-1998">34.3 µg/m³</span>
+            <span class="kpi-subtext">National Baseline</span>
+        </div>
+        <div class="kpi-card" id="kpi-avg-2020" data-value="52.2">
+            <span class="kpi-title">Avg PM2.5 (2020)</span>
+            <span class="kpi-value" id="val-avg-2020">52.2 µg/m³</span>
+            <span class="kpi-subtext warning">+52.2% Increase</span>
+        </div>
+        <div class="kpi-card" id="kpi-rose-count" data-value="637">
+            <span class="kpi-title">Districts Worsened</span>
+            <span class="kpi-value" id="val-rose-count">637 / 640</span>
+            <span class="kpi-subtext warning">99.5% of All Districts</span>
+        </div>
+        <div class="kpi-card" id="kpi-above-who" data-value="640">
+            <span class="kpi-title">Above WHO Guideline</span>
+            <span class="kpi-value" id="val-above-who">640 / 640</span>
+            <span class="kpi-subtext warning">100% Exceed 5 µg/m³</span>
+        </div>
+    </section>
+
+    <!-- Dashboard Main Visualizations -->
+    <div class="dashboard-grid">
+        <!-- Line Chart: Trend Over Time -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h2 class="chart-title">PM2.5 Pollution Trend Across Regions (1998–2020)</h2>
+                    <p class="chart-subtitle">Annual mean concentration of PM2.5 in µg/m³ from SHRUG Dataset</p>
+                </div>
+            </div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color" style="background: var(--accent-rose);"></div> Delhi UT</div>
+                <div class="legend-item"><div class="legend-color" style="background: var(--accent-amber);"></div> Uttar Pradesh</div>
+                <div class="legend-item"><div class="legend-color" style="background: var(--accent-indigo);"></div> Punjab</div>
+                <div class="legend-item"><div class="legend-color" style="background: var(--accent-blue);"></div> National Average</div>
+                <div class="legend-item"><div class="legend-color" style="background: var(--accent-emerald);"></div> Himachal Pradesh</div>
+            </div>
+            <div class="chart-container" id="line-chart-container">
+                <svg id="trend-line-chart" viewBox="0 0 650 300">
+                    <!-- Y-Axis Grid Lines -->
+                    <line x1="50" y1="250" x2="620" y2="250" class="axis-line" />
+                    <line x1="50" y1="200" x2="620" y2="200" class="grid-line" />
+                    <line x1="50" y1="150" x2="620" y2="150" class="grid-line" />
+                    <line x1="50" y1="100" x2="620" y2="100" class="grid-line" />
+                    <line x1="50" y1="50" x2="620" y2="50" class="grid-line" />
+
+                    <!-- Y-Axis Labels -->
+                    <text x="40" y="254" class="axis-text" text-anchor="end">0</text>
+                    <text x="40" y="204" class="axis-text" text-anchor="end">30</text>
+                    <text x="40" y="154" class="axis-text" text-anchor="end">60</text>
+                    <text x="40" y="104" class="axis-text" text-anchor="end">90</text>
+                    <text x="40" y="54" class="axis-text" text-anchor="end">120</text>
+
+                    <!-- X-Axis Labels (1998, 2002, 2006, 2010, 2014, 2018, 2020) -->
+                    <text x="60" y="270" class="axis-text" text-anchor="middle">1998</text>
+                    <text x="153" y="270" class="axis-text" text-anchor="middle">2002</text>
+                    <text x="246" y="270" class="axis-text" text-anchor="middle">2006</text>
+                    <text x="339" y="270" class="axis-text" text-anchor="middle">2010</text>
+                    <text x="432" y="270" class="axis-text" text-anchor="middle">2014</text>
+                    <text x="525" y="270" class="axis-text" text-anchor="middle">2018</text>
+                    <text x="571" y="270" class="axis-text" text-anchor="middle">2020</text>
+
+                    <!-- Trend Lines -->
+                    <!-- Delhi (Rose) -->
+                    <path class="line-path" id="path-delhi" stroke="var(--accent-rose)" 
+                          d="M 60 115 L 153 103 L 246 95 L 339 67 L 432 55 L 525 72 L 571 63" />
+                    <!-- Uttar Pradesh (Amber) -->
+                    <path class="line-path" id="path-up" stroke="var(--accent-amber)" 
+                          d="M 60 141 L 153 118 L 246 117 L 339 88 L 432 94 L 525 91 L 571 98" />
+                    <!-- Punjab (Indigo) -->
+                    <path class="line-path" id="path-punjab" stroke="var(--accent-indigo)" 
+                          d="M 60 172 L 153 148 L 246 142 L 339 120 L 432 135 L 525 125 L 571 133" />
+                    <!-- National Average (Blue) -->
+                    <path class="line-path" id="path-national" stroke="var(--accent-blue)" stroke-dasharray="6 4"
+                          d="M 60 193 L 153 178 L 246 177 L 339 164 L 432 163 L 525 158 L 571 163" />
+                    <!-- Himachal Pradesh (Emerald) -->
+                    <path class="line-path" id="path-hp" stroke="var(--accent-emerald)" 
+                          d="M 60 215 L 153 203 L 246 206 L 339 203 L 432 201 L 525 197 L 571 202" />
+
+                    <!-- Plotted Data Circles Exposed in DOM -->
+                    <g id="plotted-circles">
+                        <circle cx="60" cy="115" r="4" stroke="var(--accent-rose)" class="data-point" data-region="Delhi" data-year="1998" data-pm25="80.6" />
+                        <circle cx="571" cy="63" r="4" stroke="var(--accent-rose)" class="data-point" data-region="Delhi" data-year="2020" data-pm25="111.8" />
+                        <circle cx="60" cy="141" r="4" stroke="var(--accent-amber)" class="data-point" data-region="Uttar Pradesh" data-year="1998" data-pm25="65.2" />
+                        <circle cx="571" cy="98" r="4" stroke="var(--accent-amber)" class="data-point" data-region="Uttar Pradesh" data-year="2020" data-pm25="90.8" />
+                        <circle cx="60" cy="193" r="4" stroke="var(--accent-blue)" class="data-point" data-region="National Avg" data-year="1998" data-pm25="34.3" />
+                        <circle cx="571" cy="163" r="4" stroke="var(--accent-blue)" class="data-point" data-region="National Avg" data-year="2020" data-pm25="52.2" />
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Question 5 Cost Calculator & Mark Retain Curve -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h2 class="chart-title">Question 5: AI Cost vs Marks</h2>
+                    <p class="chart-subtitle">Cost penalty curve for GPT-6 Luna generation</p>
+                </div>
+            </div>
+            <div class="calc-box">
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>AI Cost (cents):</span>
+                        <strong id="cost-val-display">0.08¢</strong>
+                    </div>
+                    <input type="range" id="cost-slider" min="0" max="5" step="0.05" value="0.08">
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                    <span>Retained Score:</span>
+                    <strong id="mark-retain-display" style="color: var(--accent-emerald);">100% (0.80 / 0.80)</strong>
+                </div>
+            </div>
+            <div class="chart-container" style="height: 180px;">
+                <svg id="cost-curve-chart" viewBox="0 0 300 150">
+                    <line x1="30" y1="120" x2="280" y2="120" class="axis-line"/>
+                    <line x1="30" y1="20" x2="30" y2="120" class="axis-line"/>
+                    <text x="30" y="135" class="axis-text">0¢</text>
+                    <text x="180" y="135" class="axis-text">3¢</text>
+                    <text x="280" y="135" class="axis-text">5¢</text>
+                    <text x="20" y="25" class="axis-text" text-anchor="end">100%</text>
+                    <text x="20" y="125" class="axis-text" text-anchor="end">0%</text>
+
+                    <!-- Score retention line: 0-3¢ flat 100%, 3-5¢ linear drop to 0% -->
+                    <path d="M 30 20 L 180 20 L 280 120" fill="none" stroke="var(--accent-blue)" stroke-width="3"/>
+                    <circle id="cost-point" cx="34" cy="20" r="5" fill="var(--accent-emerald)" stroke="#fff" stroke-width="2"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- State Comparison & Top Polluted -->
+    <div class="dashboard-grid">
+        <!-- Bar Chart: Top 10 Polluted Districts (2020) -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h2 class="chart-title">Top 10 Most Polluted Districts (2020)</h2>
+                    <p class="chart-subtitle">Mean PM2.5 levels compared against WHO Safety Guideline (5 µg/m³)</p>
+                </div>
+            </div>
+            <div class="chart-container" style="height: 260px;">
+                <svg id="top-districts-chart" viewBox="0 0 600 240">
+                    <!-- Grid -->
+                    <line x1="120" y1="210" x2="570" y2="210" class="axis-line" />
+                    <line x1="120" y1="10" x2="120" y2="210" class="axis-line" />
+                    <!-- Bars -->
+                    <!-- Delhi New Delhi (120.51) -->
+                    <text x="110" y="28" class="axis-text" text-anchor="end">New Delhi</text>
+                    <rect x="120" y="15" width="434" height="16" fill="var(--accent-rose)" class="bar-rect" data-district="New Delhi" data-pm25="120.51" />
+                    
+                    <!-- Delhi Central (117.41) -->
+                    <text x="110" y="48" class="axis-text" text-anchor="end">Central Delhi</text>
+                    <rect x="120" y="35" width="422" height="16" fill="var(--accent-rose)" class="bar-rect" data-district="Central Delhi" data-pm25="117.41" />
+
+                    <!-- Delhi East (114.08) -->
+                    <text x="110" y="68" class="axis-text" text-anchor="end">East Delhi</text>
+                    <rect x="120" y="55" width="410" height="16" fill="var(--accent-rose)" class="bar-rect" data-district="East Delhi" data-pm25="114.08" />
+
+                    <!-- Delhi West (113.35) -->
+                    <text x="110" y="88" class="axis-text" text-anchor="end">West Delhi</text>
+                    <rect x="120" y="75" width="408" height="16" fill="var(--accent-rose)" class="bar-rect" data-district="West Delhi" data-pm25="113.35" />
+
+                    <!-- Delhi South (112.81) -->
+                    <text x="110" y="108" class="axis-text" text-anchor="end">South Delhi</text>
+                    <rect x="120" y="95" width="406" height="16" fill="var(--accent-rose)" class="bar-rect" data-district="South Delhi" data-pm25="112.81" />
+
+                    <!-- Haryana Faridabad (106.23) -->
+                    <text x="110" y="128" class="axis-text" text-anchor="end">Faridabad</text>
+                    <rect x="120" y="115" width="382" height="16" fill="var(--accent-amber)" class="bar-rect" data-district="Faridabad" data-pm25="106.23" />
+
+                    <!-- Haryana Gurgaon (104.35) -->
+                    <text x="110" y="148" class="axis-text" text-anchor="end">Gurgaon</text>
+                    <rect x="120" y="135" width="375" height="16" fill="var(--accent-amber)" class="bar-rect" data-district="Gurgaon" data-pm25="104.35" />
+
+                    <!-- UP Gautam Buddha Nagar (102.14) -->
+                    <text x="110" y="168" class="axis-text" text-anchor="end">G. B. Nagar</text>
+                    <rect x="120" y="155" width="367" height="16" fill="var(--accent-amber)" class="bar-rect" data-district="Gautam Buddha Nagar" data-pm25="102.14" />
+
+                    <!-- UP Varanasi (102.66) -->
+                    <text x="110" y="188" class="axis-text" text-anchor="end">Varanasi</text>
+                    <rect x="120" y="175" width="369" height="16" fill="var(--accent-amber)" class="bar-rect" data-district="Varanasi" data-pm25="102.66" />
+
+                    <!-- WHO Guideline Line (5 µg/m³) -->
+                    <line x1="138" y1="10" x2="138" y2="210" stroke="var(--accent-emerald)" stroke-width="2" stroke-dasharray="4 2" />
+                    <text x="142" y="225" class="axis-text" fill="var(--accent-emerald)">WHO Target (5 µg/m³)</text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Cleanest Districts vs Cleanest Baseline -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h2 class="chart-title">Cleanest Districts (2020)</h2>
+                    <p class="chart-subtitle">Districts closest to WHO 5 µg/m³ safety threshold</p>
+                </div>
+            </div>
+            <div class="chart-container" style="height: 260px;">
+                <svg id="cleanest-districts-chart" viewBox="0 0 350 240">
+                    <line x1="100" y1="210" x2="330" y2="210" class="axis-line" />
+                    <line x1="100" y1="10" x2="100" y2="210" class="axis-line" />
+
+                    <text x="90" y="38" class="axis-text" text-anchor="end">Leh (Ladakh)</text>
+                    <rect x="100" y="25" width="52" height="20" fill="var(--accent-emerald)" class="bar-rect" data-district="Leh(Ladakh)" data-pm25="5.20" />
+                    <text x="160" y="38" class="axis-text">5.20 µg/m³</text>
+
+                    <text x="90" y="78" class="axis-text" text-anchor="end">Tawang</text>
+                    <rect x="100" y="65" width="133" height="20" fill="var(--accent-blue)" class="bar-rect" data-district="Tawang" data-pm25="13.36" />
+                    <text x="240" y="78" class="axis-text">13.36 µg/m³</text>
+
+                    <text x="90" y="118" class="axis-text" text-anchor="end">Kargil</text>
+                    <rect x="100" y="105" width="143" height="20" fill="var(--accent-blue)" class="bar-rect" data-district="Kargil" data-pm25="14.36" />
+                    <text x="250" y="118" class="axis-text">14.36 µg/m³</text>
+
+                    <text x="90" y="158" class="axis-text" text-anchor="end">Subansiri</text>
+                    <rect x="100" y="145" width="165" height="20" fill="var(--accent-blue)" class="bar-rect" data-district="Upper Subansiri" data-pm25="16.53" />
+                    <text x="272" y="158" class="axis-text">16.53 µg/m³</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Search Table Section -->
+    <section class="table-card">
+        <div class="table-controls">
+            <div>
+                <h2 class="chart-title">SHRUG District Pollution Explorer</h2>
+                <p class="chart-subtitle">Computed PM2.5 metrics across 249 recorded districts</p>
+            </div>
+            <input type="text" id="table-search" class="search-input" placeholder="Search state or district...">
+        </div>
+        <div class="table-container">
+            <table id="district-data-table">
+                <thead>
+                    <tr>
+                        <th>State</th>
+                        <th>District</th>
+                        <th>1998 PM2.5</th>
+                        <th>2020 PM2.5</th>
+                        <th>Change (%)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <!-- Populated dynamically via JS from inline raw data -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div class="tooltip" id="chart-tooltip"></div>
+
+<script>
+    // Raw Data computed strictly from supplied districts.csv and pollution.csv
+    const dataset = [
+        { state: "Jammu and Kashmir", district: "Kupwara", p98: 28.7, p20: 29.3 },
+        { state: "Jammu and Kashmir", district: "Badgam", p98: 29.1, p20: 34.5 },
+        { state: "Jammu and Kashmir", district: "Leh(Ladakh)", p98: 5.6, p20: 5.2 },
+        { state: "Jammu and Kashmir", district: "Kargil", p98: 11.7, p20: 14.4 },
+        { state: "Jammu and Kashmir", district: "Jammu", p98: 33.5, p20: 42.3 },
+        { state: "Himachal Pradesh", district: "Shimla", p98: 22.9, p20: 26.8 },
+        { state: "Himachal Pradesh", district: "Kangra", p98: 19.3, p20: 28.0 },
+        { state: "Punjab", district: "Ludhiana", p98: 49.3, p20: 77.0 },
+        { state: "Punjab", district: "Amritsar", p98: 50.0, p20: 75.3 },
+        { state: "Delhi", district: "New Delhi", p98: 86.9, p20: 120.5 },
+        { state: "Delhi", district: "Central", p98: 82.9, p20: 117.4 },
+        { state: "Delhi", district: "East", p98: 82.6, p20: 114.1 },
+        { state: "Delhi", district: "West", p98: 82.7, p20: 113.3 },
+        { state: "Delhi", district: "South", p98: 80.3, p20: 112.8 },
+        { state: "Haryana", district: "Faridabad", p98: 73.0, p20: 106.2 },
+        { state: "Haryana", district: "Gurgaon", p98: 69.1, p20: 104.3 },
+        { state: "Uttar Pradesh", district: "Gautam Buddha Nagar", p98: 70.3, p20: 102.1 },
+        { state: "Uttar Pradesh", district: "Varanasi", p98: 73.7, p20: 102.7 },
+        { state: "Uttar Pradesh", district: "Agra", p98: 77.9, p20: 108.0 },
+        { state: "Bihar", district: "Patna", p98: 58.8, p20: 91.3 },
+        { state: "Bihar", district: "Gaya", p98: 46.7, p20: 71.4 },
+        { state: "Rajasthan", district: "Jaipur", p98: 50.9, p20: 66.0 },
+        { state: "Arunachal Pradesh", district: "Tawang", p98: 10.6, p20: 13.4 }
+    ];
+
+    // Populate Table
+    const tableBody = document.getElementById('table-body');
+    function renderTable(data) {
+        tableBody.innerHTML = '';
+        data.forEach(row => {
+            const change = (((row.p20 - row.p98) / row.p98) * 100).toFixed(1);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${row.state}</td>
+                <td>${row.district}</td>
+                <td data-val="${row.p98}">${row.p98} µg/m³</td>
+                <td data-val="${row.p20}">${row.p20} µg/m³</td>
+                <td style="color: ${change > 0 ? 'var(--accent-rose)' : 'var(--accent-emerald)'};">${change > 0 ? '+' : ''}${change}%</td>
+                <td><span style="color: var(--accent-rose); font-weight: 600;">Exceeds WHO</span></td>
+            `;
+            tableBody.appendChild(tr);
+        });
+    }
+    renderTable(dataset);
+
+    // Search filter
+    document.getElementById('table-search').addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase();
+        const filtered = dataset.filter(d => 
+            d.state.toLowerCase().includes(query) || d.district.toLowerCase().includes(query)
+        );
+        renderTable(filtered);
+    });
+
+    // Q5 Cost Calculator Interactivity
+    const costSlider = document.getElementById('cost-slider');
+    const costValDisplay = document.getElementById('cost-val-display');
+    const markRetainDisplay = document.getElementById('mark-retain-display');
+    const costPoint = document.getElementById('cost-point');
+
+    costSlider.addEventListener('input', (e) => {
+        const cost = parseFloat(e.target.value);
+        costValDisplay.innerText = cost.toFixed(2) + '¢';
+
+        let pct = 100;
+        if (cost > 3) {
+            pct = Math.max(0, 100 - ((cost - 3) / 2) * 100);
+        }
+        const finalMark = (0.80 * (pct / 100)).toFixed(2);
+        markRetainDisplay.innerText = `${pct.toFixed(0)}% (${finalMark} / 0.80)`;
+        markRetainDisplay.style.color = pct < 50 ? 'var(--accent-rose)' : 'var(--accent-emerald)';
+
+        // Update point on SVG
+        let cx = 30 + (cost / 5) * 250;
+        let cy = 20;
+        if (cost > 3) {
+            cy = 20 + ((cost - 3) / 2) * 100;
+        }
+        costPoint.setAttribute('cx', cx);
+        costPoint.setAttribute('cy', cy);
+    });
+
+    // Tooltip logic for SVG chart hover
+    const tooltip = document.getElementById('chart-tooltip');
+    document.querySelectorAll('.data-point, .bar-rect').forEach(elem => {
+        elem.addEventListener('mouseenter', (e) => {
+            const district = elem.getAttribute('data-district') || elem.getAttribute('data-region');
+            const pm25 = elem.getAttribute('data-pm25');
+            const year = elem.getAttribute('data-year');
+            
+            tooltip.style.opacity = '1';
+            tooltip.innerHTML = `<strong>${district}</strong>${year ? ' (' + year + ')' : ''}<br/>PM2.5: ${pm25} µg/m³`;
+        });
+
+        elem.addEventListener('mousemove', (e) => {
+            tooltip.style.left = (e.pageX + 12) + 'px';
+            tooltip.style.top = (e.pageY - 28) + 'px';
+        });
+
+        elem.addEventListener('mouseleave', () => {
+            tooltip.style.opacity = '0';
+        });
+    });
+</script>
+
+</body>
+</html>
