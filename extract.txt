@@ -1,0 +1,16 @@
+Instructions for automated chart extraction:
+
+1. Open the assignment URL in browser / Playwright automation.
+2. Click 'Open your chart' to render the modal/chart block.
+3. Parse the SVG / Canvas element or embedded JSON payload for assignment ID and values for dates D01 to D12.
+4. Format extracted revenue numbers as whole-dollar integers.
+5. Generate report.json with schema:
+   {
+     "assignment": "<ASSIGNMENT_ID>",
+     "values": {
+       "D01": <INT>,
+       ...
+       "D12": <INT>
+     }
+   }
+6. Commit report.json, README.md, and extract.txt, then submit permalink with commit hash.
