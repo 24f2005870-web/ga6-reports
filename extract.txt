@@ -1,16 +1,28 @@
-Instructions for automated chart extraction:
+Automated Chart Extraction Protocol:
 
-1. Open the assignment URL in browser / Playwright automation.
-2. Click 'Open your chart' to render the modal/chart block.
-3. Parse the SVG / Canvas element or embedded JSON payload for assignment ID and values for dates D01 to D12.
-4. Format extracted revenue numbers as whole-dollar integers.
-5. Generate report.json with schema:
+1. Launch a browser session using Playwright / Selenium and navigate to the "Open your chart" page.
+2. Locate the assignment ID element on the webpage (e.g., `#assignment-id` or header text) and record the string.
+3. Locate the chart container (SVG element, HTML Canvas, or data table).
+4. Parse the 12 date columns/ticks labeled D01 through D12:
+   - For SVG bar/line elements, extract the `y` coordinates or `data-value` / `aria-label` attributes.
+   - Scale the visual pixel values against the y-axis tick values (e.g., min value, max value, axis height) to compute exact revenue numbers.
+   - Round computed revenue figures to the nearest whole-dollar integer.
+5. Format the extracted values into `report.json` with structure:
    {
      "assignment": "<ASSIGNMENT_ID>",
      "values": {
        "D01": <INT>,
-       ...
+       "D02": <INT>,
+       "D03": <INT>,
+       "D04": <INT>,
+       "D05": <INT>,
+       "D06": <INT>,
+       "D07": <INT>,
+       "D08": <INT>,
+       "D09": <INT>,
+       "D10": <INT>,
+       "D11": <INT>,
        "D12": <INT>
      }
    }
-6. Commit report.json, README.md, and extract.txt, then submit permalink with commit hash.
+6. Commit `report.json`, `README.md`, and `extract.txt` to the repository root.
