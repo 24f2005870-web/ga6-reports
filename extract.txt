@@ -1,9 +1,6 @@
-Extraction Protocol for Chart without CSV:
-
-1. Navigate to the course assignment page and click "Open your chart".
-2. Extract the Assignment ID displayed at the top of the chart window.
-3. Identify all 12 date codes along the horizontal axis (D01 to D12).
-4. Measure the corresponding height of each data point/bar against the vertical revenue axis scale.
-5. Round each measured revenue value to the nearest whole-dollar integer.
-6. Format the output as JSON containing "assignment" and "values" keys.
-7. Save the JSON data to report.json and commit along with README.md and extract.txt.
+Automated Chart Extraction Procedure:
+1. Open the chart URL to render the SVG/HTML canvas element.
+2. Locate the Y-axis scale to determine pixel-to-dollar ratio.
+3. Iterate through dates D01 to D12 along the X-axis.
+4. Extract exact Y-coordinates for data points/bars and map to integer values.
+5. Generate report.json formatted with keys "assignment" and "values".
