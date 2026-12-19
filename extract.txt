@@ -1,7 +1,7 @@
-Extraction Instructions:
-1. Open the active chart link provided on the platform ("Open your chart").
-2. Extract the unique assignment ID displayed at the top of the chart page.
-3. Read the exact revenue values for all 12 dates (labeled D01 through D12).
-4. Map each date code to its whole-dollar integer value.
-5. Write the resulting JSON object containing `assignment` and `values` to `report.json`.
-6. Commit `report.json`, `README.md`, and `extract.txt` to the GitHub repository and submit the commit permalink.
+Extraction Instructions for Chart Task:
+
+1. Click on "Open your chart" link on the assignment page to load the chart web page.
+2. Extract the assignment ID displayed at the top of the chart window.
+3. Locate the x-axis labels corresponding to date codes D01 through D12 and y-axis revenue values.
+4. Read the revenue value for each date (D01 to D12) as whole-dollar integers.
+5. Construct report.json with keys "assignment" and "values" mapping date keys D01..D12 to integer values.

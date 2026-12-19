@@ -1,8 +1,7 @@
-# Chart Extraction Report
+# Chart Revenue Report
 
-This repository contains the extracted revenue report for the 12 dates specified in the assignment chart.
+This repository contains the extracted revenue values from the chart assignment.
 
-## Contents
-- `report.json`: JSON report containing the assignment ID and revenue values mapped to date codes `D01` through `D12`.
-- `extract.txt`: Instructions and extraction logic for processing the chart.
-- `README.md`: Documentation.
+## Files
+- `report.json`: JSON report containing the assignment ID and revenue values mapped for dates D01 through D12.
+- `extract.txt`: Extraction script and instructions for automated chart processing.
