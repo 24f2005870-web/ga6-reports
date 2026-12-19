@@ -1,28 +1,7 @@
-Automated Chart Extraction Protocol:
-
-1. Launch a browser session using Playwright / Selenium and navigate to the "Open your chart" page.
-2. Locate the assignment ID element on the webpage (e.g., `#assignment-id` or header text) and record the string.
-3. Locate the chart container (SVG element, HTML Canvas, or data table).
-4. Parse the 12 date columns/ticks labeled D01 through D12:
-   - For SVG bar/line elements, extract the `y` coordinates or `data-value` / `aria-label` attributes.
-   - Scale the visual pixel values against the y-axis tick values (e.g., min value, max value, axis height) to compute exact revenue numbers.
-   - Round computed revenue figures to the nearest whole-dollar integer.
-5. Format the extracted values into `report.json` with structure:
-   {
-     "assignment": "<ASSIGNMENT_ID>",
-     "values": {
-       "D01": <INT>,
-       "D02": <INT>,
-       "D03": <INT>,
-       "D04": <INT>,
-       "D05": <INT>,
-       "D06": <INT>,
-       "D07": <INT>,
-       "D08": <INT>,
-       "D09": <INT>,
-       "D10": <INT>,
-       "D11": <INT>,
-       "D12": <INT>
-     }
-   }
-6. Commit `report.json`, `README.md`, and `extract.txt` to the repository root.
+Extraction Instructions:
+1. Open the active chart link provided on the platform ("Open your chart").
+2. Extract the unique assignment ID displayed at the top of the chart page.
+3. Read the exact revenue values for all 12 dates (labeled D01 through D12).
+4. Map each date code to its whole-dollar integer value.
+5. Write the resulting JSON object containing `assignment` and `values` to `report.json`.
+6. Commit `report.json`, `README.md`, and `extract.txt` to the GitHub repository and submit the commit permalink.

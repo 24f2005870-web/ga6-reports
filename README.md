@@ -1,9 +1,8 @@
-# Chart Data Extraction Report
+# Chart Extraction Report
 
-This repository contains the extracted revenue figures from the chart for all 12 dates (D01 through D12).
+This repository contains the extracted revenue report for the 12 dates specified in the assignment chart.
 
-## Files Included
-
-- `report.json`: JSON payload containing the `assignment` ID and `values` mapping date codes (D01–D12) to whole-dollar integers.
-- `extract.txt`: Instructions and Python extraction script for automated browser extraction of chart elements.
-- `README.md`: Overview and documentation.
+## Contents
+- `report.json`: JSON report containing the assignment ID and revenue values mapped to date codes `D01` through `D12`.
+- `extract.txt`: Instructions and extraction logic for processing the chart.
+- `README.md`: Documentation.
