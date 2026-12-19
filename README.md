@@ -1,7 +1,7 @@
-# Chart Revenue Report
+# Chart Extraction Report
 
-This repository contains extracted data from the chart without a CSV task.
+This repository contains extracted revenue data for the chart without a CSV assignment.
 
 ## Files
-- `report.json`: JSON file with assignment ID and revenue values mapped across all 12 dates (D01–D12).
-- `extract.txt`: Automated extraction script and process documentation.
+- `report.json`: JSON output containing assignment ID and extracted revenue values for dates D01 through D12.
+- `extract.txt`: Extraction script and step-by-step instructions for data processing.

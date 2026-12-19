@@ -1,6 +1,16 @@
-Automated Chart Extraction Procedure:
-1. Open the chart URL to render the SVG/HTML canvas element.
-2. Locate the Y-axis scale to determine pixel-to-dollar ratio.
-3. Iterate through dates D01 to D12 along the X-axis.
-4. Extract exact Y-coordinates for data points/bars and map to integer values.
-5. Generate report.json formatted with keys "assignment" and "values".
+Instructions and script for data extraction:
+
+1. Open the active chart page via the "Open your chart" link on the portal.
+2. Extract the unique `assignment` ID from the chart heading or DOM metadata.
+3. Read all 12 date labels on the horizontal axis (D01 to D12).
+4. Read the corresponding height/y-axis value for each date, rounding to whole-dollar integers.
+5. Construct a JSON object structured as:
+   {
+     "assignment": "<ASSIGNMENT_ID>",
+     "values": {
+       "D01": <INT>,
+       ...
+       "D12": <INT>
+     }
+   }
+6. Save the JSON payload to report.json, stage, commit, and push to GitHub repository.
