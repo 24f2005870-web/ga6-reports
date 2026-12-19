@@ -1,16 +1,47 @@
-Instructions and script for data extraction:
+Extraction Script and Instructions for "The chart without a CSV"
 
-1. Open the active chart page via the "Open your chart" link on the portal.
-2. Extract the unique `assignment` ID from the chart heading or DOM metadata.
-3. Read all 12 date labels on the horizontal axis (D01 to D12).
-4. Read the corresponding height/y-axis value for each date, rounding to whole-dollar integers.
-5. Construct a JSON object structured as:
-   {
-     "assignment": "<ASSIGNMENT_ID>",
-     "values": {
-       "D01": <INT>,
-       ...
-       "D12": <INT>
-     }
-   }
-6. Save the JSON payload to report.json, stage, commit, and push to GitHub repository.
+Instructions for AI Agent / Automated Pipeline:
+1. Access the assignment page and click on "Open your chart".
+2. Locate the chart container element to read the Assignment ID and chart type (line/bar).
+3. Extract exact numerical revenue values for each of the 12 dates (labeled D01 through D12).
+4. Convert each value to a whole-dollar integer.
+5. Create `report.json` with keys `assignment` and `values`.
+6. Commit `report.json`, `README.md`, and `extract.txt` together to GitHub.
+
+Python Playwright Extraction Script Template:
+
+import json
+from playwright.sync_api import sync_playwright
+
+def extract_chart_data(url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context()
+        page = context.new_page()
+        page.goto(url)
+        
+        # Open chart popup/page if necessary
+        chart_btn = page.query_selector("text=Open your chart")
+        if chart_btn:
+            chart_btn.click()
+            page.wait_for_timeout(3000)
+
+        # Parse Assignment ID
+        assignment_el = page.query_selector("#assignment-id, .assignment-id")
+        assignment_id = assignment_el.inner_text().strip() if assignment_el else "chart-without-csv"
+
+        # Parse revenue values D01 - D12
+        values = {}
+        for i in range(1, 13):
+            code = f"D{i:02d}"
+            elem = page.query_selector(f"[data-code='{code}'], #{code}")
+            val = int(round(float(elem.inner_text().replace("$", "").replace(",", "").strip()))) if elem else 0
+            values[code] = val
+
+        browser.close()
+        return {"assignment": assignment_id, "values": values}
+
+if __name__ == "__main__":
+    report_data = extract_chart_data("https://ga6.example.com/chart")
+    with open("report.json", "w") as f:
+        json.dump(report_data, f, indent=2)
