@@ -1,7 +1,6 @@
-# Chart Revenue Report
+# GA6 Chart Report
 
-This repository contains the extracted revenue values from the chart assignment.
+This repository contains the extracted revenue values for all 12 date points from the assignment chart.
 
-## Files
-- `report.json`: JSON report containing the assignment ID and revenue values mapped for dates D01 through D12.
-- `extract.txt`: Extraction script and instructions for automated chart processing.
+- `report.json`: Contains the assignment ID and whole-dollar revenue integers mapped to date codes D01–D12.
+- `extract.txt`: Contains instructions and script workflow for extracting values from the chart.

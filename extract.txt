@@ -1,7 +1,7 @@
-Extraction Instructions for Chart Task:
-
-1. Click on "Open your chart" link on the assignment page to load the chart web page.
-2. Extract the assignment ID displayed at the top of the chart window.
-3. Locate the x-axis labels corresponding to date codes D01 through D12 and y-axis revenue values.
-4. Read the revenue value for each date (D01 to D12) as whole-dollar integers.
-5. Construct report.json with keys "assignment" and "values" mapping date keys D01..D12 to integer values.
+Extraction Workflow:
+1. Click 'Open your chart' to display the active chart modal.
+2. Note the unique assignment ID displayed at the top of the modal.
+3. Locate the 12 dates (D01 through D12) along the x-axis.
+4. Read the corresponding revenue integer value for each date point along the y-axis.
+5. Format the extracted data into report.json under 'assignment' and 'values' keys.
+6. Commit report.json, README.md, and extract.txt, then submit the commit permalink.
