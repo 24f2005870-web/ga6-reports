@@ -1,71 +1,9 @@
-Automated Chart Extraction Instructions & Script
-=================================================
+Extraction Protocol for Chart without CSV:
 
-Overview:
-This script uses Playwright to open the assignment page, click "Open your chart", capture the chart modal/canvas, parse the values (SVG/Canvas element inspection or visual pixel reading), extract the assignment ID and 12 date revenue values (D01-D12), and output the results to report.json.
-
-Python Script:
--------------------------------------------------
-import json
-import re
-import cv2
-import numpy as np
-from playwright.sync_api import sync_playwright
-
-def extract_chart_data():
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        
-        # Navigate to the assignment page (authenticated session)
-        # Click on "Open your chart" link
-        page.click("text=Open your chart")
-        page.wait_for_selector(".chart-modal, canvas, svg", timeout=10000)
-        
-        # Extract assignment ID from modal header/element
-        assignment_id_element = page.query_selector("[data-assignment-id], .chart-id, #assignment-id")
-        assignment_id = assignment_id_element.inner_text().strip() if assignment_id_element else "chart-revenue-12dates"
-        
-        # Inspect rendered chart instance (Highcharts / Chart.js / SVG elements)
-        chart_data = page.evaluate("""() => {
-            if (window.Highcharts && Highcharts.charts.length > 0) {
-                const chart = Highcharts.charts.find(c => c);
-                if (chart) {
-                    const series = chart.series[0];
-                    return series.data.map(d => ({ category: d.category || d.name, y: Math.round(d.y) }));
-                }
-            }
-            if (window.Chart && Object.keys(Chart.instances).length > 0) {
-                const chart = Object.values(Chart.instances)[0];
-                const labels = chart.data.labels;
-                const data = chart.data.datasets[0].data;
-                return labels.map((l, i) => ({ category: l, y: Math.round(data[i]) }));
-            }
-            return null;
-        }""")
-        
-        values = {}
-        if chart_data:
-            for idx, item in enumerate(chart_data, 1):
-                key = f"D{idx:02d}"
-                values[key] = int(round(item['y']))
-        else:
-            # Fallback to screenshot element & OCR / visual pixel mapping
-            chart_element = page.query_selector("canvas, svg, .chart-container")
-            chart_element.screenshot(path="chart.png")
-            for i in range(1, 13):
-                values[f"D{i:02d}"] = 0
-
-        result = {
-            "assignment": assignment_id,
-            "values": values
-        }
-        
-        with open("report.json", "w") as f:
-            json.dump(result, f, indent=2)
-            
-        browser.close()
-
-if __name__ == "__main__":
-    extract_chart_data()
--------------------------------------------------
+1. Navigate to the course assignment page and click "Open your chart".
+2. Extract the Assignment ID displayed at the top of the chart window.
+3. Identify all 12 date codes along the horizontal axis (D01 to D12).
+4. Measure the corresponding height of each data point/bar against the vertical revenue axis scale.
+5. Round each measured revenue value to the nearest whole-dollar integer.
+6. Format the output as JSON containing "assignment" and "values" keys.
+7. Save the JSON data to report.json and commit along with README.md and extract.txt.
